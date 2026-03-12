@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ClearDay">
+<meta name="theme-color" content="#D4880A">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>ClearDay</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- Top Bar -->
+<div id="topbar">
+  <div>
+    <div class="app-name">ClearDay ☀️</div>
+    <div class="app-tagline">Your APD-friendly planner</div>
+  </div>
+</div>
+
+<!-- Action Bar -->
+<div id="actionbar">
+  <button class="action-btn btn-save" onclick="saveCurrentPage()">💾 Save</button>
+  <span id="save-badge"></span>
+  <div class="spacer"></div>
+  <button class="action-btn btn-notion" onclick="notionQuickSave()">
+    <svg width="13" height="13" viewBox="0 0 100 100" fill="white"><path d="M10 15 C10 10 14 7 19 7 L68 7 C73 7 80 10 85 15 L92 24 C96 29 96 34 92 37 L92 85 C92 90 88 93 83 93 L17 93 C12 93 8 90 8 85 L8 20 Z" fill="#000"/><path d="M25 25 L55 25 M25 40 L70 40 M25 55 L65 55 M25 70 L60 70" stroke="white" stroke-width="6" stroke-linecap="round"/></svg>
+    Notion
+  </button>
+  <button class="action-btn btn-search" onclick="openSearch()">🔍 Search</button>
+  <button class="action-btn btn-export" onclick="exportToPrint()">🖨️ Export</button>
+  <button class="action-btn btn-backup" onclick="exportBackup()">⬇️ Backup</button>
+</div>
+
+<!-- Main Content -->
+<div id="main-content">
+
+<!-- ════════════ DAILY VIEW ════════════ -->
+<div class="view active" id="view-daily">
+
+  <div class="page-header" style="background:linear-gradient(135deg,#B36808,#D4880A);">
+    <div class="ph-left">
+      <span class="ph-icon">☀️</span>
+      <div>
+        <div class="ph-title">Daily Planner</div>
+        <div class="ph-sub" id="daily-date-label">Today</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification bar -->
+  <div id="notif-bar">
+    <div class="notif-text">🔔 Enable reminders to get morning and evening nudges</div>
+    <button class="notif-enable" onclick="requestNotifications()">Enable</button>
+  </div>
+
+  <!-- Mood -->
+  <div class="card daily-card">
+    <div class="card-header"><span class="icon">😊</span> How are you feeling?</div>
+    <div class="card-body">
+      <div class="mood-row">
+        <span class="mood-label">Mood:</span>
+        <div class="mood-options">
+          <div class="mood-btn" onclick="selectMood(this)">😴</div>
+          <div class="mood-btn" onclick="selectMood(this)">😐</div>
+          <div class="mood-btn" onclick="selectMood(this)">🙂</div>
+          <div class="mood-btn" onclick="selectMood(this)">😊</div>
+          <div class="mood-btn" onclick="selectMood(this)">🔥</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top 3 -->
+  <div class="card daily-card">
+    <div class="card-header"><span class="icon">⭐</span> Top 3 Priorities</div>
+    <div class="card-body">
+      <div class="priority-row"><div class="p-badge">1</div><canvas class="p-canvas" id="p1" height="32"></canvas></div>
+      <div class="priority-row"><div class="p-badge">2</div><canvas class="p-canvas" id="p2" height="32"></canvas></div>
+      <div class="priority-row"><div class="p-badge">3</div><canvas class="p-canvas" id="p3" height="32"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Gratitude -->
+  <div class="card daily-card">
+    <div class="card-header"><span class="icon">🙏</span> Gratitude — 3 things today</div>
+    <div class="card-body">
+      <div class="gratitude-grid">
+        <div class="grat-card"><div class="grat-num">① Grateful for...</div><canvas class="scribble-canvas" id="g1" height="52"></canvas></div>
+        <div class="grat-card"><div class="grat-num">② Grateful for...</div><canvas class="scribble-canvas" id="g2" height="52"></canvas></div>
+        <div class="grat-card"><div class="grat-num">③ Grateful for...</div><canvas class="scribble-canvas" id="g3" height="52"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Brain Dump -->
+  <div class="card daily-card">
+    <div class="card-header"><span class="icon">💭</span> Brain Dump — Get it out of your head</div>
+    <div class="card-body" style="padding:0;">
+      <div class="canvas-wrap">
+        <div class="canvas-hint" id="brain-dump-hint">Scribble freely here...</div>
+        <canvas class="scribble-canvas" id="brain-dump" height="240"></canvas>
+      </div>
+      <div class="tool-bar" id="brain-tools"></div>
+    </div>
+  </div>
+
+  <!-- Win -->
+  <div class="card daily-card">
+    <div class="card-header"><span class="icon">🏆</span> Win of the Day</div>
+    <div class="card-body">
+      <div class="win-box">
+        <div class="win-icon">🏆</div>
+        <div style="flex:1;">
+          <div class="win-label">Even small wins count!</div>
+          <canvas id="win-canvas" height="36" style="display:block;width:100%;touch-action:none;"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reflection -->
+  <div class="card daily-card">
+    <div class="card-header"><span class="icon">🔍</span> Evening Reflection</div>
+    <div class="card-body">
+      <div class="reflection-grid">
+        <div class="ref-card ref-green">
+          <div class="ref-label">✅ What went well</div>
+          <canvas id="ref-well" height="80" style="display:block;width:100%;touch-action:none;"></canvas>
+        </div>
+        <div class="ref-card ref-orange">
+          <div class="ref-label">🔄 What to improve</div>
+          <canvas id="ref-improve" height="80" style="display:block;width:100%;touch-action:none;"></canvas>
+        </div>
+      </div>
+      <div class="ref-card ref-blue" style="margin-top:8px;">
+        <div class="ref-label">🎯 One focus for tomorrow</div>
+        <canvas id="ref-tomorrow" height="48" style="display:block;width:100%;touch-action:none;"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Energy -->
+  <div class="card daily-card">
+    <div class="card-header"><span class="icon">⚡</span> Energy Level Today</div>
+    <div class="card-body">
+      <div class="energy-bar">
+        <div class="energy-seg e1" onclick="selectEnergy(this)">LOW</div>
+        <div class="energy-seg e2" onclick="selectEnergy(this)">MEH</div>
+        <div class="energy-seg e3" onclick="selectEnergy(this)">OK</div>
+        <div class="energy-seg e4" onclick="selectEnergy(this)">GOOD</div>
+        <div class="energy-seg e5" onclick="selectEnergy(this)">🔥</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Habits & Water -->
+  <div class="card daily-card">
+    <div class="card-header"><span class="icon">💧</span> Habits &amp; Water</div>
+    <div class="card-body">
+      <div class="water-row" style="margin-bottom:14px;">
+        <span style="font-size:12px;font-weight:700;color:var(--muted);width:70px;">💧 Water:</span>
+        <div class="water-circles">
+          <div class="w-circle" onclick="toggleWater(this)"></div>
+          <div class="w-circle" onclick="toggleWater(this)"></div>
+          <div class="w-circle" onclick="toggleWater(this)"></div>
+          <div class="w-circle" onclick="toggleWater(this)"></div>
+          <div class="w-circle" onclick="toggleWater(this)"></div>
+          <div class="w-circle" onclick="toggleWater(this)"></div>
+          <div class="w-circle" onclick="toggleWater(this)"></div>
+          <div class="w-circle" onclick="toggleWater(this)"></div>
+        </div>
+      </div>
+      <div class="habit-row"><div class="h-check" onclick="toggleHabit(this)"></div><span class="h-label">Habit 1:</span><canvas class="h-name-canvas" id="h1" height="28"></canvas></div>
+      <div class="habit-row"><div class="h-check" onclick="toggleHabit(this)"></div><span class="h-label">Habit 2:</span><canvas class="h-name-canvas" id="h2" height="28"></canvas></div>
+      <div class="habit-row"><div class="h-check" onclick="toggleHabit(this)"></div><span class="h-label">Habit 3:</span><canvas class="h-name-canvas" id="h3" height="28"></canvas></div>
+    </div>
+  </div>
+
+</div><!-- /daily -->
+
+
+<!-- ════════════ WEEKLY VIEW ════════════ -->
+<div class="view" id="view-weekly">
+
+  <div class="page-header" style="background:linear-gradient(135deg,#1a3f7a,#2558A8);">
+    <div class="ph-left">
+      <span class="ph-icon">📅</span>
+      <div>
+        <div class="ph-title">Weekly Planner</div>
+        <div class="ph-sub" id="week-label">Week of...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card weekly-card">
+    <div class="card-header"><span class="icon">🎯</span> Weekly Goals &amp; Focus</div>
+    <div class="card-body" style="padding:0;">
+      <canvas id="wk-goals" height="80" style="display:block;width:100%;touch-action:none;background:#111;"></canvas>
+    </div>
+  </div>
+
+  <div class="card weekly-card">
+    <div class="card-header"><span class="icon">📅</span> This Week</div>
+    <div class="card-body" style="padding:8px;">
+      <div class="days-grid" id="days-grid"></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;">
+    <div class="card weekly-card" style="margin:0;">
+      <div class="card-header" style="font-size:10px;"><span class="icon">🏆</span> Wins</div>
+      <canvas id="wk-wins" height="90" style="display:block;width:100%;touch-action:none;background:#111;"></canvas>
+    </div>
+    <div class="card weekly-card" style="margin:0;">
+      <div class="card-header" style="font-size:10px;"><span class="icon">📚</span> Lessons</div>
+      <canvas id="wk-lessons" height="90" style="display:block;width:100%;touch-action:none;background:#111;"></canvas>
+    </div>
+    <div class="card weekly-card" style="margin:0;">
+      <div class="card-header" style="font-size:10px;"><span class="icon">🎯</span> Next Week</div>
+      <canvas id="wk-next" height="90" style="display:block;width:100%;touch-action:none;background:#111;"></canvas>
+    </div>
+  </div>
+
+</div><!-- /weekly -->
+
+
+<!-- ════════════ MONTHLY VIEW ════════════ -->
+<div class="view" id="view-monthly">
+
+  <div class="page-header" style="background:linear-gradient(135deg,#1a4a2a,#2E7D46);">
+    <div class="ph-left">
+      <span class="ph-icon">📆</span>
+      <div>
+        <div class="ph-title" id="month-title">March 2026</div>
+        <div class="ph-sub">Tap a day to add notes</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button onclick="changeMonth(-1)" style="background:rgba(255,255,255,0.2);border:none;color:white;font-size:22px;width:38px;height:38px;border-radius:50%;cursor:pointer;">‹</button>
+      <button onclick="changeMonth(1)" style="background:rgba(255,255,255,0.2);border:none;color:white;font-size:22px;width:38px;height:38px;border-radius:50%;cursor:pointer;">›</button>
+    </div>
+  </div>
+
+  <div class="card monthly-card">
+    <div class="card-header"><span class="icon">📆</span> <span id="cal-month-label">March 2026</span></div>
+    <div class="card-body" style="padding:6px;">
+      <div class="cal-header" id="cal-header"></div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+    <div class="card monthly-card" style="margin:0;">
+      <div class="card-header"><span class="icon">🎯</span> Monthly Goals</div>
+      <canvas id="mo-goals" height="90" style="display:block;width:100%;touch-action:none;background:#111;"></canvas>
+    </div>
+    <div class="card monthly-card" style="margin:0;">
+      <div class="card-header"><span class="icon">💭</span> Notes &amp; Ideas</div>
+      <canvas id="mo-notes" height="90" style="display:block;width:100%;touch-action:none;background:#111;"></canvas>
+    </div>
+  </div>
+
+  <div class="card monthly-card">
+    <div class="card-header"><span class="icon">✅</span> Habit Tracker</div>
+    <div class="card-body" id="habit-tracker-body"></div>
+  </div>
+
+</div><!-- /monthly -->
+
+
+<!-- ════════════ SETTINGS VIEW ════════════ -->
+<div class="view" id="view-settings">
+
+  <div class="page-header" style="background:linear-gradient(135deg,#3a3a3c,#555);">
+    <div class="ph-left">
+      <span class="ph-icon">⚙️</span>
+      <div>
+        <div class="ph-title">Settings</div>
+        <div class="ph-sub">ClearDay preferences</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reminders -->
+  <div class="card" style="border-color:var(--line);">
+    <div class="card-header" style="background:rgba(46,125,70,0.15);color:#5CAF77;"><span class="icon">🔔</span> Reminders</div>
+    <div class="card-body">
+      <div class="reminder-row">
+        <div>
+          <div class="reminder-label">☀️ Morning reminder</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Start your day with intention</div>
+        </div>
+        <input type="time" id="morning-time" class="reminder-time" value="08:00">
+        <button class="reminder-toggle on" id="morning-toggle" onclick="toggleReminder(this)"></button>
+      </div>
+      <div class="reminder-row">
+        <div>
+          <div class="reminder-label">🌙 Evening reminder</div>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;">Reflect on your day</div>
+        </div>
+        <input type="time" id="evening-time" class="reminder-time" value="20:00">
+        <button class="reminder-toggle on" id="evening-toggle" onclick="toggleReminder(this)"></button>
+      </div>
+      <button onclick="saveReminderSettings()" style="margin-top:12px;width:100%;padding:10px;border-radius:var(--radius-sm);border:none;background:#2E7D46;color:white;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">Save Reminders</button>
+      <button onclick="requestNotifications()" style="margin-top:8px;width:100%;padding:10px;border-radius:var(--radius-sm);border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">Enable Notifications Permission</button>
+    </div>
+  </div>
+
+  <!-- Notion Setup -->
+  <div class="card" style="border-color:var(--line);">
+    <div class="card-header" style="background:#111;color:white;"><span class="icon">📝</span> Notion Sync</div>
+    <div class="card-body">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:14px;line-height:1.6;">Connect ClearDay to Notion to save your daily entries as pages in a Notion database.</div>
+      <div class="modal-label">NOTION INTEGRATION TOKEN</div>
+      <input id="notion-token-settings" class="modal-input" type="password" placeholder="secret_xxxx...">
+      <div class="modal-label">NOTION DATABASE ID</div>
+      <input id="notion-db-settings" class="modal-input" placeholder="Paste database URL or ID...">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:14px;line-height:1.6;">
+        1. Go to notion.so → Settings → Integrations → New integration<br>
+        2. Copy the Internal Integration Token<br>
+        3. Create a database, share it with your integration<br>
+        4. Copy the database URL here
+      </div>
+      <button onclick="saveNotionSettings()" style="width:100%;padding:10px;border-radius:var(--radius-sm);border:none;background:#000;color:white;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;">Save Notion Settings</button>
+    </div>
+  </div>
+
+  <!-- Data -->
+  <div class="card" style="border-color:var(--line);">
+    <div class="card-header" style="background:rgba(37,88,168,0.15);color:#5B8FD4;"><span class="icon">💾</span> Data</div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+      <button onclick="exportBackup()" style="padding:10px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--surface2);color:white;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">⬇️ Download Backup</button>
+      <button onclick="document.getElementById('restore-input').click()" style="padding:10px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--surface2);color:white;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;">⬆️ Restore from Backup</button>
+      <input type="file" id="restore-input" accept=".json" style="display:none;" onchange="restoreBackup(this)">
+    </div>
+  </div>
+
+  <div style="text-align:center;padding:20px 0 40px;color:var(--muted);font-size:12px;">
+    ClearDay v1.0 · Built for Phil · Made with ☀️
+  </div>
+
+</div><!-- /settings -->
+
+</div><!-- /main-content -->
+
+<!-- Bottom Nav -->
+<div id="bottomnav">
+  <button class="nav-item active" id="tab-daily" onclick="showView('daily')">
+    <span class="ni">☀️</span><span class="nl">Daily</span>
+  </button>
+  <button class="nav-item" id="tab-weekly" onclick="showView('weekly')">
+    <span class="ni">📅</span><span class="nl">Weekly</span>
+  </button>
+  <button class="nav-item" id="tab-monthly" onclick="showView('monthly')">
+    <span class="ni">📆</span><span class="nl">Monthly</span>
+  </button>
+  <button class="nav-item" id="tab-settings" onclick="showView('settings')">
+    <span class="ni">⚙️</span><span class="nl">Settings</span>
+  </button>
+</div>
+
+</div><!-- /app -->
+
+<!-- Search Overlay -->
+<div id="search-overlay">
+  <div class="search-bar-wrap">
+    <input id="search-input" type="search" placeholder="Search your entries..." oninput="onSearchInput(this.value)">
+    <button class="search-close" onclick="closeSearch()">✕ Close</button>
+  </div>
+  <div id="search-results"></div>
+</div>
+
+<!-- Notion Modal -->
+<div id="notion-modal">
+  <div class="modal-box">
+    <div class="modal-title">📝 Connect Notion</div>
+    <div class="modal-sub">Save your daily entries as Notion pages. One-time setup — token is stored on your device.</div>
+    <div class="modal-label">NOTION INTEGRATION TOKEN</div>
+    <input id="notion-token" class="modal-input" type="password" placeholder="secret_xxxx...">
+    <div class="modal-label">NOTION DATABASE ID</div>
+    <input id="notion-db" class="modal-input" placeholder="Paste your database URL or ID...">
+    <div class="modal-code">
+      1. notion.so → Settings → Integrations → New integration<br>
+      2. Copy Internal Integration Token above<br>
+      3. Create a database, click ··· → Add connections → your integration<br>
+      4. Copy the database URL above
+    </div>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeNotionModal()">Cancel</button>
+      <button class="modal-confirm" onclick="confirmNotionSave()">Save to Notion</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function saveNotionSettings() {
+  const t = document.getElementById('notion-token-settings').value.trim();
+  const db = document.getElementById('notion-db-settings').value.trim();
+  if (t) localStorage.setItem('clearday_notion_token', t);
+  if (db) localStorage.setItem('clearday_notion_db', db);
+  showToast('✅ Notion settings saved!');
+}
+function restoreBackup(input) {
+  const file = input.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const d = JSON.parse(ev.target.result);
+      localStorage.setItem('clearday_data', JSON.stringify(d));
+      showToast('✅ Backup restored! Reloading...');
+      setTimeout(() => location.reload(), 1800);
+    } catch(e) { showToast('❌ Could not read backup file'); }
+  };
+  r.readAsText(file);
+}
+</script>
+<script src="app.js"></script>
+</body>
+</html>

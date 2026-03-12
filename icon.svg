@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#D4880A"/>
+  <circle cx="256" cy="200" r="80" fill="white" opacity="0.95"/>
+  <rect x="140" y="320" width="232" height="16" rx="8" fill="white" opacity="0.9"/>
+  <rect x="170" y="352" width="172" height="14" rx="7" fill="white" opacity="0.7"/>
+  <rect x="200" y="382" width="112" height="12" rx="6" fill="white" opacity="0.5"/>
+  <!-- Sun rays -->
+  <line x1="256" y1="96" x2="256" y2="72" stroke="white" stroke-width="10" stroke-linecap="round" opacity="0.8"/>
+  <line x1="326" y1="120" x2="342" y2="104" stroke="white" stroke-width="10" stroke-linecap="round" opacity="0.8"/>
+  <line x1="350" y1="190" x2="376" y2="190" stroke="white" stroke-width="10" stroke-linecap="round" opacity="0.8"/>
+  <line x1="186" y1="120" x2="170" y2="104" stroke="white" stroke-width="10" stroke-linecap="round" opacity="0.8"/>
+  <line x1="162" y1="190" x2="136" y2="190" stroke="white" stroke-width="10" stroke-linecap="round" opacity="0.8"/>
+</svg>
